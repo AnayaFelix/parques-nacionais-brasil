@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Parques Nacionais do Brasil - Mapa Interativo</title>
-    
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Leaflet CSS & JS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -90,6 +94,7 @@
                 transform: scale(0.3);
                 opacity: 0.95;
             }
+
             100% {
                 transform: scale(1.8);
                 opacity: 0;
@@ -98,13 +103,120 @@
 
         /* Leaflet Custom Popup Styling */
         .leaflet-popup-content-wrapper {
-            border-radius: 12px;
-            padding: 4px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            padding: 0;
+            overflow: hidden;
+            border-radius: 16px;
+            box-shadow: 0 12px 35px rgba(16, 43, 34, 0.22);
         }
+
         .leaflet-popup-content {
-            margin: 12px 16px;
+            margin: 0;
+            width: 285px !important;
             line-height: 1.5;
+        }
+
+        .leaflet-popup-tip {
+            background: #ffffff;
+        }
+
+        .park-popup {
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .park-popup-header {
+            padding: 18px 19px 17px;
+            color: white;
+            background: linear-gradient(135deg, #143c2b 0%, #28734b 100%);
+        }
+
+        .park-popup-region {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 10px;
+            color: #c8e8d2;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .park-popup-title {
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 750;
+            line-height: 1.35;
+            letter-spacing: -0.3px;
+        }
+
+        .park-popup-body {
+            padding: 17px 19px 19px;
+        }
+
+        .park-popup-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .park-popup-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: #eaf4ed;
+            color: #28734b;
+            font-size: 15px;
+        }
+
+        .park-popup-label {
+            display: block;
+            margin-bottom: 2px;
+            color: #87948b;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: .8px;
+            text-transform: uppercase;
+        }
+
+        .park-popup-value {
+            display: block;
+            color: #20392c;
+            font-size: 12px;
+            font-weight: 700;
+            overflow-wrap: anywhere;
+        }
+
+        .park-popup-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 9px;
+            background: #28734b;
+            color: #ffffff !important;
+            font-size: 11px;
+            font-weight: 750;
+            text-decoration: none;
+            transition: background .2s ease, transform .2s ease;
+        }
+
+        .park-popup-link:hover {
+            background: #174b32;
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 640px) {
+            .leaflet-popup-content {
+                width: 255px !important;
+            }
         }
 
         /* Tooltip Custom Style */
@@ -118,6 +230,7 @@
             font-weight: 600;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
+
         .custom-tooltip::before {
             border-top-color: #1b5e20 !important;
         }
@@ -126,13 +239,16 @@
         ::-webkit-scrollbar {
             width: 6px;
         }
+
         ::-webkit-scrollbar-track {
             background: #f1f1f1;
         }
+
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
             border-radius: 3px;
         }
+
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
@@ -141,8 +257,47 @@
         .sidebar-transition {
             transition: transform 0.3s ease-in-out;
         }
+
+        /* Agrupamento de parques: círculos numerados por quantidade */
+        .pn-cluster-wrapper {
+            background: transparent;
+            border: 0;
+        }
+
+        .pn-cluster-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            border: 3px solid rgba(255, 255, 255, 0.95);
+            border-radius: 50%;
+            color: #fff;
+            font: 700 12px/1 'Inter', sans-serif;
+            box-shadow: 0 2px 9px rgba(15, 23, 42, 0.32);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+
+        .pn-cluster-sm {
+            background: #16a34a;
+        }
+
+        .pn-cluster-md {
+            background: #0f766e;
+        }
+
+        .pn-cluster-lg {
+            background: #166534;
+            font-size: 13px;
+        }
+
+        .marker-cluster:hover .pn-cluster-badge {
+            filter: brightness(1.08);
+        }
     </style>
 </head>
+
 <body class="bg-slate-100 h-screen flex flex-col overflow-hidden">
 
     <!-- HEADER -->
@@ -160,15 +315,21 @@
 
             <!-- Header Stats Badges -->
             <div class="flex items-center gap-3 text-xs sm:text-sm font-medium">
-                <div class="bg-emerald-900/60 backdrop-blur border border-emerald-700/50 px-3 py-1.5 rounded-lg flex items-center gap-2">
+                <div
+                    class="bg-emerald-900/60 backdrop-blur border border-emerald-700/50 px-3 py-1.5 rounded-lg flex items-center gap-2">
                     <i class="fa-solid fa-map-pin text-emerald-400"></i>
-                    <span>Exibindo: <strong id="stat-count" class="text-emerald-300">75</strong> / 76</span>
+                    <span>Exibindo: <strong id="stat-count" class="text-emerald-300">76</strong> / <span
+                            id="stat-total">76</span></span>
                 </div>
-                <button id="btn-reset-map" onclick="resetMapView()" class="bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 text-white px-3 py-1.5 rounded-lg transition border border-emerald-600 flex items-center gap-1.5 shadow-sm text-xs" title="Centralizar Mapa no Brasil">
+                <button id="btn-reset-map" onclick="resetMapView()"
+                    class="bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 text-white px-3 py-1.5 rounded-lg transition border border-emerald-600 flex items-center gap-1.5 shadow-sm text-xs"
+                    title="Centralizar Mapa no Brasil">
                     <i class="fa-solid fa-globe"></i>
                     <span class="hidden md:inline">Visão Geral</span>
                 </button>
-                <button id="btn-toggle-sidebar" onclick="toggleSidebar()" class="lg:hidden bg-emerald-700 hover:bg-emerald-600 text-white p-2 rounded-lg border border-emerald-600" title="Alternar Painel">
+                <button id="btn-toggle-sidebar" onclick="toggleSidebar()"
+                    class="lg:hidden bg-emerald-700 hover:bg-emerald-600 text-white p-2 rounded-lg border border-emerald-600"
+                    title="Alternar Painel">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
@@ -179,38 +340,50 @@
     <div class="flex-1 flex relative overflow-hidden">
 
         <!-- SIDEBAR / PAINEL LATERAL -->
-        <aside id="sidebar" class="absolute lg:relative z-10 w-full sm:w-80 md:w-96 h-full bg-white shadow-xl flex flex-col sidebar-transition -translate-x-full lg:translate-x-0">
-            
+        <aside id="sidebar"
+            class="absolute lg:relative z-10 w-full sm:w-80 md:w-96 h-full bg-white shadow-xl flex flex-col sidebar-transition -translate-x-full lg:translate-x-0">
+
             <!-- Sidebar Controls -->
             <div class="p-4 bg-slate-50 border-b border-slate-200 flex-shrink-0 space-y-3">
                 <!-- Search Box -->
                 <div class="relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="search-input" onkeyup="filterParques()" placeholder="Buscar parque ou estado (ex: Chapada, RS)..." 
-                           class="w-full pl-9 pr-8 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-sm">
-                    <button id="btn-clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                    <input type="text" id="search-input" onkeyup="filterParques()"
+                        placeholder="Buscar parque ou estado (ex: Chapada, RS)..."
+                        class="w-full pl-9 pr-8 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 shadow-sm">
+                    <button id="btn-clear-search" onclick="clearSearch()"
+                        class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
 
                 <!-- Region Filter Chips -->
                 <div>
-                    <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1.5">Regiões</span>
+                    <span
+                        class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1.5">Regiões</span>
                     <div class="flex flex-wrap gap-1.5">
-                        <button onclick="setRegionFilter('TODAS')" class="region-btn active text-xs px-2.5 py-1 rounded-md border font-medium transition bg-emerald-700 text-white border-emerald-700">Todas</button>
-                        <button onclick="setRegionFilter('Norte')" class="region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">Norte</button>
-                        <button onclick="setRegionFilter('Nordeste')" class="region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">Nordeste</button>
-                        <button onclick="setRegionFilter('Centro-Oeste')" class="region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">C.Oeste</button>
-                        <button onclick="setRegionFilter('Sudeste')" class="region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">Sudeste</button>
-                        <button onclick="setRegionFilter('Sul')" class="region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">Sul</button>
+                        <button data-region="TODAS" onclick="setRegionFilter('TODAS')"
+                            class="region-btn active text-xs px-2.5 py-1 rounded-md border font-medium transition bg-emerald-700 text-white border-emerald-700">Todas</button>
+                        <button data-region="Norte" onclick="setRegionFilter('Norte')"
+                            class="region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">Norte</button>
+                        <button data-region="Nordeste" onclick="setRegionFilter('Nordeste')"
+                            class="region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">Nordeste</button>
+                        <button data-region="Centro-Oeste" onclick="setRegionFilter('Centro-Oeste')"
+                            class="region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">C.Oeste</button>
+                        <button data-region="Sudeste" onclick="setRegionFilter('Sudeste')"
+                            class="region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">Sudeste</button>
+                        <button data-region="Sul" onclick="setRegionFilter('Sul')"
+                            class="region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100">Sul</button>
                     </div>
                 </div>
             </div>
 
             <!-- List Header -->
-            <div class="px-4 py-2 bg-slate-100 border-b border-slate-200 flex justify-between items-center text-xs font-semibold text-slate-500">
+            <div
+                class="px-4 py-2 bg-slate-100 border-b border-slate-200 flex justify-between items-center text-xs font-semibold text-slate-500">
                 <span>LISTA DE PARQUES</span>
-                <span id="list-count-badge" class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">75</span>
+                <span id="list-count-badge"
+                    class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">76</span>
             </div>
 
             <!-- Parks Scrollable List -->
@@ -220,7 +393,8 @@
 
             <!-- Sidebar Footer -->
             <div class="p-3 bg-slate-50 border-t border-slate-200 text-center text-xs text-slate-500 flex-shrink-0">
-                <a href="https://parquesnacionaisinterculturais.ning.com/" target="_blank" class="text-emerald-700 hover:underline font-medium inline-flex items-center gap-1">
+                <a href="https://parquesnacionaisinterculturais.ning.com/" target="_blank"
+                    class="text-emerald-700 hover:underline font-medium inline-flex items-center gap-1">
                     <span>Comunidade Parques Nacionais</span>
                     <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                 </a>
@@ -233,7 +407,9 @@
 
             <!-- Floating Map Layer & Controls -->
             <div class="absolute top-4 right-4 z-[500] flex flex-col gap-2">
-                <button onclick="toggleTileLayer()" class="bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-lg shadow-md border border-slate-200 text-xs font-medium flex items-center gap-2 transition" title="Mudar estilo de mapa">
+                <button onclick="toggleTileLayer()"
+                    class="bg-white hover:bg-slate-50 text-slate-700 p-2.5 rounded-lg shadow-md border border-slate-200 text-xs font-medium flex items-center gap-2 transition"
+                    title="Mudar estilo de mapa">
                     <i class="fa-solid fa-layer-group text-emerald-600"></i>
                     <span class="hidden sm:inline" id="layer-btn-text">Visão Satélite</span>
                 </button>
@@ -245,62 +421,126 @@
     <!-- JAVASCRIPT LOGIC -->
     <!-- Note o type="module" aqui! -->
     <script type="module">
-        
-        // 1. IMPORTANDO OS DADOS DO ARQUIVO EXTERNO
+        // Fonte única dos parques: dados.js (76 registros).
         import { parques } from './dados.js';
 
-        // 2. VARIÁVEIS DE ESTADO
         let map;
-        let markersMap = new Map(); // Guarda marcadores por ID
+        let clusterGroup;
+        const markersMap = new Map();
         let selectedRegion = 'TODAS';
         let isSatellite = false;
-        let streetTileLayer, satelliteTileLayer;
+        let streetTileLayer;
+        let satelliteTileLayer;
         let selectedParkId = null;
 
-        // Limites aproximados do Brasil para o Enquadramento
         const BRAZIL_BOUNDS = [
-            [-33.75, -73.98], // Sudoeste
-            [5.27, -34.79]    // Nordeste
+            [-33.75, -73.98],
+            [5.27, -34.79]
         ];
 
-        // 3. INICIALIZAÇÃO DO MAPA
-        window.onload = function() {
-            // Cria mapa centrado no Brasil
+        function normalizeText(value = '') {
+            return String(value)
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        }
+
+        function escapeHtml(value = '') {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatArea(value = '') {
+            return String(value)
+                .replace(/&#x20;|&#160;|&nbsp;/gi, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function createClusterIcon(cluster) {
+            const count = cluster.getChildCount();
+            let sizeClass = 'pn-cluster-sm';
+            let size = 36;
+
+            if (count >= 25) {
+                sizeClass = 'pn-cluster-lg';
+                size = 48;
+            } else if (count >= 10) {
+                sizeClass = 'pn-cluster-md';
+                size = 42;
+            }
+
+            return L.divIcon({
+                html: `<div class="pn-cluster-badge ${sizeClass}"><span>${count}</span></div>`,
+                className: 'pn-cluster-wrapper',
+                iconSize: L.point(size, size),
+            });
+        }
+
+        function updateCounts(count) {
+            document.getElementById('list-count-badge').textContent = count;
+            document.getElementById('stat-count').textContent = count;
+            document.getElementById('stat-total').textContent = parques.length;
+        }
+
+        function initMap() {
+            if (map || !window.L || typeof L.markerClusterGroup !== 'function') return;
+
             map = L.map('map', {
                 center: [-14.235, -51.925],
                 zoom: 4,
-                zoomControl: false
+                minZoom: 3,
+                maxZoom: 18,
+                zoomControl: false,
+                preferCanvas: true
             });
 
-            // Adiciona controle de Zoom no canto inferior direito
             L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-            // Camadas de Tile
             streetTileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+                keepBuffer: 2,
+                updateWhenIdle: true,
+                updateWhenZooming: false
             });
 
             satelliteTileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                attribution: 'Tiles &copy; Esri'
+                attribution: 'Tiles &copy; Esri',
+                keepBuffer: 2,
+                updateWhenIdle: true,
+                updateWhenZooming: false
             });
 
-            // Ativa camada padrão
             streetTileLayer.addTo(map);
 
-            // Renderiza pontos e lista
+            // MarkerCluster gerencia os marcadores, inclusive durante filtros e zoom.
+            clusterGroup = L.markerClusterGroup({
+                chunkedLoading: true,
+                chunkInterval: 100,
+                chunkDelay: 25,
+                maxClusterRadius: 55,
+                spiderfyOnMaxZoom: true,
+                showCoverageOnHover: false,
+                removeOutsideVisibleBounds: true,
+                animate: true,
+                iconCreateFunction: createClusterIcon
+            });
+            map.addLayer(clusterGroup);
+
             renderMapMarkers();
             renderParksList(parques);
+            updateCounts(parques.length);
 
-            // Força ajuste no layout do mapa após o carregamento
-            setTimeout(() => {
-                map.invalidateSize();
-            }, 300);
-        };
+            requestAnimationFrame(() => map.invalidateSize());
+        }
 
-        // 4. DESENHA MARCADORES NO MAPA COM ANCORAGEM FIXA
         function renderMapMarkers() {
-            // Ícone verde de pulso contínuo com ancoragem precisa no centro (7, 7)
-            const iconeVerde = L.divIcon({
+            const parkIcon = L.divIcon({
                 className: 'ponto-piscando-container',
                 html: '<div class="ponto-piscando"></div>',
                 iconSize: [14, 14],
@@ -308,53 +548,86 @@
                 popupAnchor: [0, -8]
             });
 
-            parques.forEach(parque => {
-                const marker = L.marker([parque.lat, parque.lng], { icon: iconeVerde });
+            const markers = parques.map((parque) => {
+                const marker = L.marker(
+                    [Number(parque.lat), Number(parque.lng)],
+                    { icon: parkIcon }
+                );
 
-                // Tooltip simples no hover
-                marker.bindTooltip(parque.nome, {
+                marker.bindTooltip(escapeHtml(parque.nome), {
                     permanent: false,
                     direction: 'top',
                     offset: [0, -8],
                     className: 'custom-tooltip'
                 });
 
-                // Conteúdo do Popup Estilizado
                 const popupContent = `
-                    <div class="text-slate-800">
-                        <div class="flex items-center gap-1.5 mb-1 text-xs font-semibold text-emerald-700">
-                            <i class="fa-solid fa-tree"></i>
-                            <span>${parque.regiao} • ESTADO: ${parque.uf}</span>
-                        </div>
-                        <h3 class="font-bold text-sm text-slate-900 mb-1 leading-snug">${parque.nome}</h3>
-                        <p class="text-[11px] text-emerald-800 font-semibold mb-1">
-                            <i class="fa-solid fa-ruler-combined mr-1"></i>Área: ${parque.hectares}
-                        </p>
-                        <p class="text-xs text-slate-500 mb-3">
-                            <i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>
-                            Coordenadas: ${parque.lat.toFixed(4)}, ${parque.lng.toFixed(4)}
-                        </p>
-                        <a href="https://parquesnacionaisinterculturais.ning.com/" target="_blank" 
-                           class="inline-flex items-center justify-center gap-2 w-full py-2 px-3 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white text-xs font-bold rounded-lg transition shadow-sm">
-                            <span>Ler Artigos</span>
-                            <i class="fa-solid fa-arrow-right text-[10px]"></i>
-                        </a>
+            <div class="park-popup">
+
+                <div class="park-popup-header">
+                    <div class="park-popup-region">
+                        <i class="fa-solid fa-leaf"></i>
+                        <span>${escapeHtml(parque.regiao)} · ${escapeHtml(parque.uf)}</span>
                     </div>
-                `;
+
+                    <h3 class="park-popup-title">
+                        ${escapeHtml(parque.nome)}
+                    </h3>
+                </div>
+
+                <div class="park-popup-body">
+
+                    <div class="park-popup-info">
+                        <div class="park-popup-icon">
+                            <i class="fa-solid fa-mountain-sun"></i>
+                        </div>
+
+                        <div>
+                            <span class="park-popup-label">Área protegida</span>
+                            <span class="park-popup-value">
+                                ${escapeHtml(formatArea(parque.hectares))}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="park-popup-info">
+                        <div class="park-popup-icon">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+
+                        <div>
+                            <span class="park-popup-label">Coordenadas geográficas</span>
+                            <span class="park-popup-value">
+                                ${Number(parque.lat).toFixed(4)},
+                                ${Number(parque.lng).toFixed(4)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <a
+                        href="https://parquesnacionaisinterculturais.ning.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="park-popup-link"
+                    >
+                        <span>Conhecer o parque</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    </a>
+
+                </div>
+            </div>
+        `;
 
                 marker.bindPopup(popupContent);
+                marker.on('click', () => selectPark(parque.id, false));
 
-                // Adiciona evento de clique no marcador para sincronizar com a lista lateral
-                marker.on('click', () => {
-                    selectPark(parque.id);
-                });
-
-                marker.addTo(map);
                 markersMap.set(parque.id, marker);
+                return marker;
             });
+
+            clusterGroup.addLayers(markers);
         }
 
-        // 5. RENDERIZA A LISTA LATERAL (AGRUPADA POR REGIÕES)
         function renderParksList(items) {
             const container = document.getElementById('parks-list');
             container.innerHTML = '';
@@ -364,106 +637,70 @@
                     <div class="text-center py-8 text-slate-400">
                         <i class="fa-solid fa-tree-city text-3xl mb-2"></i>
                         <p class="text-sm font-medium">Nenhum parque encontrado</p>
-                    </div>
-                `;
-                document.getElementById('list-count-badge').innerText = '0';
-                document.getElementById('stat-count').innerText = '0';
+                    </div>`;
+                updateCounts(0);
                 return;
             }
 
-            document.getElementById('list-count-badge').innerText = items.length;
-            document.getElementById('stat-count').innerText = items.length;
-
-            // Agrupa os parques por região
+            updateCounts(items.length);
             const ordemRegioes = ['Norte', 'Nordeste', 'Centro-Oeste', 'Sudeste', 'Sul'];
-            
-            ordemRegioes.forEach(regiao => {
-                const parquesDaRegiao = items.filter(p => p.regiao === regiao);
-                
-                if (parquesDaRegiao.length > 0) {
-                    // Header de cada Região
-                    const regionHeader = document.createElement('div');
-                    regionHeader.className = "sticky top-0 z-10 bg-emerald-800 text-white text-xs font-bold px-3 py-1.5 rounded-md my-2 flex justify-between items-center shadow-sm";
-                    regionHeader.innerHTML = `
-                        <span class="flex items-center gap-1.5">
-                            <i class="fa-solid fa-compass text-emerald-300"></i> Região ${regiao}
+
+            ordemRegioes.forEach((regiao) => {
+                const parquesDaRegiao = items.filter((parque) => parque.regiao === regiao);
+                if (!parquesDaRegiao.length) return;
+
+                const regionHeader = document.createElement('div');
+                regionHeader.className = 'sticky top-0 z-10 bg-emerald-800 text-white text-xs font-bold px-3 py-1.5 rounded-md my-2 flex justify-between items-center shadow-sm';
+                regionHeader.innerHTML = `
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-compass text-emerald-300"></i> Região ${escapeHtml(regiao)}</span>
+                    <span class="bg-emerald-900/80 text-emerald-200 text-[10px] px-2 py-0.5 rounded-full font-extrabold">${parquesDaRegiao.length}</span>`;
+                container.appendChild(regionHeader);
+
+                parquesDaRegiao.forEach((parque) => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.id = `park-card-${parque.id}`;
+                    card.className = 'w-full text-left p-3 bg-white hover:bg-emerald-50/60 border border-slate-200 rounded-lg cursor-pointer transition shadow-sm hover:border-emerald-300 flex items-center justify-between group my-1.5';
+                    card.innerHTML = `
+                        <span>
+                            <span class="block font-semibold text-xs sm:text-sm text-slate-800 group-hover:text-emerald-800 transition">${escapeHtml(parque.nome)}</span>
+                            <span class="flex items-center gap-2 mt-1">
+                                <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-1.5 py-0.5 rounded">${escapeHtml(parque.uf)}</span>
+                                <span class="text-[11px] text-slate-500 font-medium"><i class="fa-solid fa-ruler-combined text-[10px] mr-1 text-emerald-600"></i>${escapeHtml(formatArea(parque.hectares))}</span>
+                            </span>
                         </span>
-                        <span class="bg-emerald-900/80 text-emerald-200 text-[10px] px-2 py-0.5 rounded-full font-extrabold">${parquesDaRegiao.length}</span>
-                    `;
-                    container.appendChild(regionHeader);
-
-                    // Parques pertencentes a essa Região
-                    parquesDaRegiao.forEach(parque => {
-                        const card = document.createElement('div');
-                        card.id = `park-card-${parque.id}`;
-                        card.className = `p-3 bg-white hover:bg-emerald-50/60 border border-slate-200 rounded-lg cursor-pointer transition shadow-sm hover:border-emerald-300 flex items-center justify-between group my-1.5`;
-                        card.onclick = () => selectPark(parque.id);
-
-                        card.innerHTML = `
-                            <div>
-                                <h4 class="font-semibold text-xs sm:text-sm text-slate-800 group-hover:text-emerald-800 transition">${parque.nome}</h4>
-                                <div class="flex items-center gap-2 mt-1">
-                                    <span class="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-1.5 py-0.5 rounded">${parque.uf}</span>
-                                    <span class="text-[11px] text-slate-500 font-medium"><i class="fa-solid fa-ruler-combined text-[10px] mr-1 text-emerald-600"></i>${parque.hectares}</span>
-                                </div>
-                            </div>
-                            <i class="fa-solid fa-chevron-right text-xs text-slate-300 group-hover:text-emerald-600 transition group-hover:translate-x-0.5"></i>
-                        `;
-
-                        container.appendChild(card);
-                    });
-                }
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-300 group-hover:text-emerald-600 transition"></i>`;
+                    card.addEventListener('click', () => selectPark(parque.id));
+                    container.appendChild(card);
+                });
             });
         }
 
-        // 6. SELECIONA UM PARQUE (Ação do Usuário)
-        function selectPark(id) {
-            const parque = parques.find(p => p.id === id);
-            if (!parque) return;
+        function selectPark(id, closeSidebar = true) {
+            const parque = parques.find((item) => item.id === id);
+            const marker = markersMap.get(id);
+            if (!parque || !marker || !map) return;
 
             selectedParkId = id;
-
-            // Foca o mapa no ponto do parque
-            map.flyTo([parque.lat, parque.lng], 8, {
-                animate: true,
-                duration: 1.2
-            });
-
-            // Destaca o marcador no mapa sem deslocar a posição central do marcador
-            markersMap.forEach((marker, markerId) => {
-                const el = marker.getElement();
-                if (el) {
-                    const innerElem = el.querySelector('.ponto-piscando');
-                    if (innerElem) {
-                        if (markerId === id) {
-                            innerElem.classList.add('destaque');
-                        } else {
-                            innerElem.classList.remove('destaque');
-                        }
-                    }
-                }
-            });
-
-            // Abre o popup do marcador
-            const marker = markersMap.get(id);
-            if (marker) {
-                setTimeout(() => {
-                    marker.openPopup();
-                }, 400);
-            }
-
-            // Destaca o card na lista lateral
             highlightParkInList(id);
 
-            // Em telas pequenas (mobile), recolhe a sidebar ao selecionar um parque
-            if (window.innerWidth < 1024) {
-                toggleSidebar(false);
+            const element = marker.getElement();
+            if (element) {
+                element.querySelector('.ponto-piscando')?.classList.add('destaque');
             }
+
+            // zoomToShowLayer abre o agrupamento e só então mostra o popup do parque.
+            clusterGroup.zoomToShowLayer(marker, () => {
+                marker.openPopup();
+                const markerElement = marker.getElement();
+                markerElement?.querySelector('.ponto-piscando')?.classList.add('destaque');
+            });
+
+            if (closeSidebar && window.innerWidth < 1024) toggleSidebar(false);
         }
 
-        // Highlight na lista
         function highlightParkInList(id) {
-            document.querySelectorAll('#parks-list > div').forEach(card => {
+            document.querySelectorAll('#parks-list button[id^="park-card-"]').forEach((card) => {
                 card.classList.remove('bg-emerald-100/70', 'border-emerald-500', 'ring-1', 'ring-emerald-500');
             });
 
@@ -474,51 +711,40 @@
             }
         }
 
-        // 7. FILTRAGEM (BUSCA E REGIÃO)
         function filterParques() {
-            const searchValue = document.getElementById('search-input').value.toLowerCase().trim();
+            if (!map || !clusterGroup) return;
+            const input = document.getElementById('search-input');
+            const searchValue = normalizeText(input.value);
             const clearBtn = document.getElementById('btn-clear-search');
+            clearBtn.classList.toggle('hidden', searchValue.length === 0);
 
-            if (searchValue.length > 0) {
-                clearBtn.classList.remove('hidden');
-            } else {
-                clearBtn.classList.add('hidden');
-            }
-
-            const filtered = parques.filter(parque => {
-                const matchesSearch = parque.nome.toLowerCase().includes(searchValue) || 
-                                      parque.uf.toLowerCase().includes(searchValue);
+            const filtered = parques.filter((parque) => {
+                const matchesSearch = normalizeText(`${parque.nome} ${parque.uf}`).includes(searchValue);
                 const matchesRegion = selectedRegion === 'TODAS' || parque.regiao === selectedRegion;
-
                 return matchesSearch && matchesRegion;
             });
 
-            // Atualiza visibilidade dos marcadores no mapa
-            markersMap.forEach((marker, id) => {
-                const isVisible = filtered.some(p => p.id === id);
-                if (isVisible) {
-                    if (!map.hasLayer(marker)) map.addLayer(marker);
-                } else {
-                    if (map.hasLayer(marker)) map.removeLayer(marker);
-                }
-            });
-
-            // Atualiza a lista lateral
+            // Remove e reinsere apenas os marcadores filtrados dentro do cluster.
+            clusterGroup.clearLayers();
+            clusterGroup.addLayers(filtered.map((parque) => markersMap.get(parque.id)).filter(Boolean));
             renderParksList(filtered);
+
+            if (selectedParkId && !filtered.some((parque) => parque.id === selectedParkId)) {
+                selectedParkId = null;
+            }
         }
 
         function setRegionFilter(region) {
             selectedRegion = region;
-
-            // Atualiza botões
-            document.querySelectorAll('.region-btn').forEach(btn => {
-                if (btn.innerText.includes(region) || (region === 'TODAS' && btn.innerText === 'Todas') || (region === 'Centro-Oeste' && btn.innerText === 'C.Oeste')) {
-                    btn.className = "region-btn active text-xs px-2.5 py-1 rounded-md border font-medium transition bg-emerald-700 text-white border-emerald-700";
-                } else {
-                    btn.className = "region-btn text-xs px-2.5 py-1 rounded-md border font-medium transition bg-white text-slate-600 border-slate-200 hover:bg-slate-100";
-                }
+            document.querySelectorAll('.region-btn').forEach((btn) => {
+                const active = btn.dataset.region === region;
+                btn.classList.toggle('bg-emerald-700', active);
+                btn.classList.toggle('text-white', active);
+                btn.classList.toggle('border-emerald-700', active);
+                btn.classList.toggle('bg-white', !active);
+                btn.classList.toggle('text-slate-600', !active);
+                btn.classList.toggle('border-slate-200', !active);
             });
-
             filterParques();
         }
 
@@ -527,50 +753,57 @@
             filterParques();
         }
 
-        // 8. REDEFINIR VISÃO DO MAPA
         function resetMapView() {
-            map.fitBounds(BRAZIL_BOUNDS);
-            
-            // Remove destaque
-            markersMap.forEach((marker) => {
-                const el = marker.getElement();
-                if (el) {
-                    const innerElem = el.querySelector('.ponto-piscando');
-                    if (innerElem) innerElem.classList.remove('destaque');
-                }
-            });
-
+            if (!map) return;
             map.closePopup();
+            map.fitBounds(BRAZIL_BOUNDS, { padding: [20, 20] });
+            selectedParkId = null;
+            document.querySelectorAll('.ponto-piscando.destaque').forEach((element) => element.classList.remove('destaque'));
+            document.querySelectorAll('#parks-list button[id^="park-card-"]').forEach((card) => {
+                card.classList.remove('bg-emerald-100/70', 'border-emerald-500', 'ring-1', 'ring-emerald-500');
+            });
         }
 
-        // 9. TOGGLE DE CAMADA DO MAPA (RUA / SATÉLITE)
         function toggleTileLayer() {
+            if (!map) return;
             const btnText = document.getElementById('layer-btn-text');
             if (isSatellite) {
                 map.removeLayer(satelliteTileLayer);
                 streetTileLayer.addTo(map);
-                btnText.innerText = 'Visão Satélite';
+                btnText.textContent = 'Visão Satélite';
             } else {
                 map.removeLayer(streetTileLayer);
                 satelliteTileLayer.addTo(map);
-                btnText.innerText = 'Visão Mapa';
+                btnText.textContent = 'Visão Mapa';
             }
             isSatellite = !isSatellite;
         }
 
-        // 10. CONTROLE DA SIDEBAR RESPONSIVA (MOBILE)
         function toggleSidebar(forceState) {
             const sidebar = document.getElementById('sidebar');
-            if (forceState !== undefined) {
-                if (forceState) {
-                    sidebar.classList.remove('-translate-x-full');
-                } else {
-                    sidebar.classList.add('-translate-x-full');
-                }
-            } else {
-                sidebar.classList.toggle('-translate-x-full');
-            }
+            const shouldOpen = forceState === undefined
+                ? sidebar.classList.contains('-translate-x-full')
+                : Boolean(forceState);
+            sidebar.classList.toggle('-translate-x-full', !shouldOpen);
+            if (map) setTimeout(() => map.invalidateSize({ animate: true }), 320);
+        }
+
+        // O HTML existente usa handlers inline. Expor as funções evita o erro de
+        // escopo: declarações dentro de <script type="module"> não são globais.
+        window.filterParques = filterParques;
+        window.setRegionFilter = setRegionFilter;
+        window.clearSearch = clearSearch;
+        window.resetMapView = resetMapView;
+        window.toggleTileLayer = toggleTileLayer;
+        window.toggleSidebar = toggleSidebar;
+
+        // A tag module é executada após o parsing do HTML; load garante também os CDNs.
+        if (document.readyState === 'complete') {
+            initMap();
+        } else {
+            window.addEventListener('load', initMap, { once: true });
         }
     </script>
 </body>
+
 </html>
