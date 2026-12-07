@@ -1,0 +1,13 @@
+/* Tokens e estilos isolados: não alteram o mapa nem elementos fora dos componentes. */
+:root{--pn-floresta:#254D3A;--pn-salvia:#A5BE91;--pn-creme:#F5F2E9;--pn-terracota:#E9A66C;--pn-branco:#FFFFFF;--pn-texto:#26352E;--pn-muted:#53665A;--pn-borda:#DCE4D9}
+.pn-theme,.pn-card{font-family:Inter,system-ui,sans-serif;color:var(--pn-texto)}
+.pn-theme{background:var(--pn-creme)}
+.pn-card{background:var(--pn-branco);border:1px solid var(--pn-borda);box-shadow:0 4px 16px #254d3a0b;min-width:0}
+.pn-title{color:var(--pn-floresta)}.pn-muted{color:var(--pn-muted)}
+.pn-avatar{background:var(--pn-salvia);color:var(--pn-floresta)}
+.pn-tag,.pn-comment{background:#edf2e8;color:var(--pn-floresta)}
+.pn-footer{border-top:1px solid var(--pn-borda)}
+.pn-action{color:var(--pn-floresta);min-height:44px}.pn-action:hover{background:#edf2e8}.pn-action[aria-pressed=true]{background:#fbe9d9;color:#813f20}
+.pn-primary{background:var(--pn-floresta);color:white;min-height:44px}.pn-primary:hover{background:#193b2b}
+.pn-input{border:1px solid #a5b5a6;background:white;color:var(--pn-texto)}
+.pn-card button:focus-visible,.pn-card textarea:focus-visible{outline:3px solid #52794e;outline-offset:3px}.pn-card button:disabled{opacity:.55;cursor:wait}.pn-card [hidden]{display:none!important}
