@@ -123,9 +123,7 @@
 
       const hectares = Number(parque.hectares);
       document.getElementById('hectares').textContent =
-        Number.isFinite(hectares)
-          ? hectares.toLocaleString('pt-BR') + ' ha'
-          : 'Não informado';
+       parque.hectares || 'Não informado';
     }
 
     const criarPost = document.getElementById('criarPost');
