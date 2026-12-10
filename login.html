@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Parques Nacionais</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 h-screen flex items-center justify-center p-4">
+
+    <!-- Botão Voltar -->
+    <a href="index.html" class="absolute top-6 left-6 text-emerald-800 hover:text-emerald-600 font-medium flex items-center gap-2 transition">
+        <i class="fa-solid fa-arrow-left"></i> Voltar para o Mapa
+    </a>
+
+    <!-- Card de Login -->
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+        
+        <!-- Cabeçalho do Card -->
+        <div class="bg-emerald-800 p-6 text-center">
+            <div class="bg-emerald-700 w-16 h-16 rounded-2xl mx-auto flex items-center justify-center shadow-inner mb-3 border border-emerald-600">
+                <i class="fa-solid fa-tree text-3xl text-emerald-300"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-white">Bem-vindo(a)</h2>
+            <p class="text-emerald-200 text-sm mt-1">Faça login para participar da comunidade</p>
+        </div>
+
+        <!-- Formulário -->
+        <div class="p-8">
+            <!-- Botão Google -->
+            <button onclick="loginGoogle()" class="w-full flex items-center justify-center gap-3 bg-white border border-slate-300 text-slate-700 font-medium py-2.5 rounded-lg hover:bg-slate-50 transition shadow-sm mb-6">
+                <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" class="w-5 h-5">
+                Entrar com Google
+            </button>
+
+            <!-- Divisor -->
+            <div class="flex items-center gap-3 mb-6">
+                <hr class="flex-1 border-slate-200">
+                <span class="text-xs text-slate-400 font-medium uppercase">ou use seu e-mail</span>
+                <hr class="flex-1 border-slate-200">
+            </div>
+
+            <!-- Form E-mail e Senha -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">E-mail</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="email" id="email" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm" placeholder="seu@email.com">
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Senha</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="password" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <button type="submit" id="btnSubmit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg transition shadow-md flex justify-center items-center gap-2">
+                    <span>Entrar</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+
+            <p class="text-center text-sm text-slate-500 mt-6">
+                Ainda não tem conta? <a href="#" class="text-emerald-700 font-semibold hover:underline">Cadastre-se</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Scripts do Supabase e Lógica -->
+    <!-- Importando o Supabase via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <script>
+        // Suas chaves reais do Supabase
+        const SUPABASE_URL = 'https://afuuxnnpggrjvjarzzlo.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_nm5kLRmGM3I5zpvGLn2b_g_2W650CvM';
+
+        // Inicializa o cliente do Supabase
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Função de Login com E-mail
+        async function handleLogin(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btnSubmit');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Muda o botão para "carregando"
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Entrando...';
+            btn.disabled = true;
+
+            // Tenta fazer o login
+            const { data, error } = await supabase.auth.signInWithPassword({
+                email: email,
+                password: password,
+            });
+
+            if (error) {
+                alert('Erro ao entrar: Verifique seu e-mail e senha.\n' + error.message);
+                btn.innerHTML = '<span>Entrar</span><i class="fa-solid fa-arrow-right"></i>';
+                btn.disabled = false;
+            } else {
+                // Sucesso! Redireciona para o mapa
+                window.location.href = 'index.html';
+            }
+        }
+
+        // Função de Login com Google
+        async function loginGoogle() {
+            const { data, error } = await supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    // Redireciona de volta para o site após o login no Google
+                    redirectTo: window.location.origin + '/index.html'
+                }
+            });
+            if (error) alert('Erro no Google: ' + error.message);
+        }
+    </script>
+</body>
+</html>
