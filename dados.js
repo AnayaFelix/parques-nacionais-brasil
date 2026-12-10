@@ -1,20 +1,6 @@
-// =============================================================
+ // =============================================================
 // dados.js  —  Base de dados dos 76 Parques Nacionais do Brasil
 // Projeto de Extensão e Cultura UFABC — Parques Nacionais Interculturais
-//
-// Este arquivo é a FONTE LOCAL dos dados (usada enquanto o Supabase
-// não está conectado). O mesmo conteúdo está em `parques.json`, que é
-// o arquivo usado para popular a tabela `parques` no Supabase.
-//
-// Campos:
-//   id            -> identificador usado nas URLs (ex: parque.html?id=3)
-//   slug          -> versão do nome para URLs amigáveis
-//   nome          -> nome curto, usado nos cards e no mapa
-//   nome_completo -> nome oficial, usado no título da página do parque
-//   uf / regiao   -> usados nos filtros da barra lateral
-//   lat / lng     -> posição do pino no mapa (Leaflet)
-//   hectares      -> área formatada para exibição
-//   responsavel   -> integrante da equipe responsável pelo conteúdo
 // =============================================================
 
 export const parques = [

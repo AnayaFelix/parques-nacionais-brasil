@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parque Nacional | Parques Nacionais do Brasil</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="design-clara.css">
+  <link href="https://fonts.googleapis.com/css?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="pn-theme text-stone-800">
+
+  <header class="bg-green-900 text-white px-5 py-5">
+    <div class="max-w-6xl mx-auto flex justify-between items-center gap-3">
+      <h1 class="font-bold text-lg">
+        Parques Nacionais do Brasil
+      </h1>
+
+      <a href="index.html"
+         class="bg-white text-green-900 px-4 py-2 rounded-lg text-sm font-semibold">
+        Voltar para o Mapa
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-8">
+
+    <div id="erro" class="hidden bg-red-100 text-red-800 p-4 rounded-lg">
+      Parque não encontrado. Verifique o endereço e tente novamente.
+    </div>
+
+    <section id="conteudo" class="hidden">
+
+      <!-- Informações do parque -->
+      <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+
+        <div class="h-64 bg-green-100 flex items-center justify-center">
+          <img id="imagem"
+               src=""
+               alt="Imagem do parque"
+               class="w-full h-full object-cover hidden">
+
+          <span id="semImagem" class="text-green-800">
+            Imagem de capa do parque
+          </span>
+        </div>
+
+        <div class="p-6 md:p-8">
+          <span class="text-green-700 font-semibold text-sm">
+            PARQUE NACIONAL
+          </span>
+
+          <h2 id="nome" class="text-3xl font-bold text-green-950 mt-2"></h2>
+
+          <div class="flex flex-wrap gap-4 mt-5 text-sm">
+            <p>
+              <strong>Estado:</strong>
+              <span id="uf"></span>
+            </p>
+
+            <p>
+              <strong>Área:</strong>
+              <span id="hectares"></span>
+            </p>
+
+            <p>
+              <strong>Região:</strong>
+              <span id="regiao"></span>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mural da comunidade -->
+      <section class="mt-10">
+
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h3 class="text-2xl font-bold text-green-950">
+              Mural da Comunidade
+            </h3>
+
+            <p class="pn-muted mt-1">
+              Compartilhe experiências, conhecimentos e registros deste parque.
+            </p>
+          </div>
+
+          <button id="criarPost"
+                  type="button"
+                  class="pn-primary px-5 py-3 rounded-lg font-semibold">
+            <i class="fa-solid fa-plus mr-2"></i>
+            Criar Postagem
+          </button>
+        </div>
+
+        <!-- Formulário -->
+        <div id="formPost" class="hidden bg-white p-5 rounded-xl shadow-sm mt-5">
+
+          <h4 class="font-bold text-lg mb-3">
+            Nova postagem
+          </h4>
+
+          <textarea id="textoPost"
+                    class="pn-input w-full rounded-lg p-3"
+                    rows="4"
+                    maxlength="2000"
+                    placeholder="Compartilhe sua experiência..."></textarea>
+
+          <div class="flex flex-wrap gap-3 mt-3">
+            <button id="publicar"
+                    type="button"
+                    class="pn-primary px-5 py-2 rounded-lg">
+              Publicar
+            </button>
+
+            <button id="cancelar"
+                    type="button"
+                    class="bg-stone-200 hover:bg-stone-300 text-stone-800 px-5 py-2 rounded-lg">
+              Cancelar
+            </button>
+          </div>
+        </div>
+
+        <!-- Publicações com o componente da Clara -->
+        <div id="publicacoes" class="mt-6 space-y-4">
+
+          <div id="mensagemInicial"
+               class="bg-white rounded-xl p-6 text-center shadow-sm">
+            <p class="font-semibold text-stone-700">
+              O mural está sendo preparado!
+            </p>
+
+            <p class="pn-muted text-sm mt-2">
+              Em breve, as publicações da comunidade aparecerão aqui.
+            </p>
+          </div>
+
+        </div>
+
+      </section>
+    </section>
+  </main>
+
+  <footer class="bg-green-950 text-white text-center p-5 mt-16 text-sm">
+    Parques Nacionais do Brasil
+  </footer>
+
+  <!-- Componente visual da Clara -->
+  <script src="componentes.js"></script>
+
+  <!-- Lógica da página -->
+  <script type="module">
+
+    import { parques } from './dados.js';
+
+    // Identifica o parque pela URL
+    const parametros = new URLSearchParams(window.location.search);
+    const id = parametros.get('id');
+
+    const parque = parques.find(
+      p => String(p.id) === String(id)
+    );
+
+    // Elementos da página
+    const conteudo = document.getElementById('conteudo');
+    const erro = document.getElementById('erro');
+
+    // Exibe as informações do parque
+    if (!parque) {
+      erro.classList.remove('hidden');
+
+    } else {
+      conteudo.classList.remove('hidden');
+
+      document.getElementById('nome').textContent =
+        parque.nome || 'Nome não informado';
+
+      document.getElementById('uf').textContent =
+        parque.uf || 'Não informado';
+
+      document.getElementById('regiao').textContent =
+        parque.regiao || 'Não informada';
+
+      document.getElementById('hectares').textContent =
+        parque.hectares || 'Não informado';
+    }
+
+    // Elementos do mural
+    const criarPost = document.getElementById('criarPost');
+    const formPost = document.getElementById('formPost');
+    const textoPost = document.getElementById('textoPost');
+    const publicacoes = document.getElementById('publicacoes');
+    const mensagemInicial = document.getElementById('mensagemInicial');
+
+    // Abre e fecha o formulário
+    criarPost.addEventListener('click', () => {
+      formPost.classList.toggle('hidden');
+    });
+
+    // Cancela a postagem
+    document.getElementById('cancelar').addEventListener('click', () => {
+      formPost.classList.add('hidden');
+      textoPost.value = '';
+    });
+
+    // Publica uma postagem
+    document.getElementById('publicar').addEventListener('click', () => {
+
+      const texto = textoPost.value.trim();
+
+      if (!texto) {
+        alert('Escreva algo antes de publicar.');
+        return;
+      }
+
+      if (!parque) {
+        alert('Não foi possível identificar o parque.');
+        return;
+      }
+
+      // Remove a mensagem inicial
+      if (mensagemInicial) {
+        mensagemInicial.remove();
+      }
+
+      // Monta os dados da publicação
+      const postagem = {
+        id: Date.now(),
+        nome: 'Participante da comunidade',
+        texto: texto,
+        parque: parque.nome,
+        data: 'Agora',
+        curtidas: 0,
+        comentarios: 0
+      };
+
+      // Cria o cartão usando o componente da Clara
+      const cartao = window.ParquesUI.PostCard(postagem);
+
+      // Coloca a publicação no início do mural
+      publicacoes.prepend(cartao);
+
+      // Limpa e fecha o formulário
+      textoPost.value = '';
+      formPost.classList.add('hidden');
+
+    });
+
+  </script>
+
+</body>
+</html>
