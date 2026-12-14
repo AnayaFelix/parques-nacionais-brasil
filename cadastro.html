@@ -26,6 +26,13 @@
         <div class="p-8">
             <form id="cadastroForm" onsubmit="handleSignUp(event)">
                 <div class="mb-4">
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Nome completo</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="nome" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Seu nome">
+                    </div>
+                </div>
+                <div class="mb-4">
                     <label class="block text-sm font-medium text-slate-700 mb-1">E-mail</label>
                     <div class="relative">
                         <i class="fa-solid fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
@@ -46,7 +53,7 @@
                         <input type="password" id="passwordConfirm" required class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 text-sm" placeholder="Repita a senha">
                     </div>
                 </div>
-                <button type="submit" id="btnSubmit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg transition shadow-md flex justify-center items-center gap-2">
+                <button type="submit" id="btnSubmit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 rounded-lg transition shadow-md flex justify-center items-center gap-2 disabled:opacity-60">
                     <span>Criar Conta</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </button>
@@ -66,7 +73,8 @@
         async function handleSignUp(event) {
             event.preventDefault();
             const btn = document.getElementById('btnSubmit');
-            const email = document.getElementById('email').value;
+            const nome = document.getElementById('nome').value.trim();
+            const email = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
             const confirm = document.getElementById('passwordConfirm').value;
 
@@ -78,7 +86,13 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Criando conta...';
             btn.disabled = true;
 
-            const { data, error } = await supabase.auth.signUp({ email, password });
+            const { data, error } = await supabase.auth.signUp({
+                email,
+                password,
+                options: {
+                    data: { full_name: nome }
+                }
+            });
 
             if (error) {
                 alert('Erro ao cadastrar: ' + error.message);
@@ -87,12 +101,12 @@
                 return;
             }
 
-            // Se o Supabase exigir confirmação de e-mail, data.session será null
+            // Se o Supabase exigir confirmação de e-mail, não vem session
             if (data.user && !data.session) {
                 alert('Conta criada! Verifique seu e-mail para confirmar o cadastro antes de entrar.');
                 window.location.href = 'login.html';
             } else {
-                alert('Conta criada com sucesso!');
+                alert('Conta criada com sucesso! Bem-vindo(a).');
                 window.location.href = 'index.html';
             }
         }
