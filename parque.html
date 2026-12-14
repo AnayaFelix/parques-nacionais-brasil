@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -7,24 +6,27 @@
   <title>Parque Nacional | Parques Nacionais do Brasil</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
-
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="design-clara.css">
   <link href="https://fonts.googleapis.com/css?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body class="pn-theme text-stone-800">
 
   <header class="bg-green-900 text-white px-5 py-5">
     <div class="max-w-6xl mx-auto flex justify-between items-center gap-3">
-      <h1 class="font-bold text-lg">
-        Parques Nacionais do Brasil
-      </h1>
-
-      <a href="index.html"
-         class="bg-white text-green-900 px-4 py-2 rounded-lg text-sm font-semibold">
-        Voltar para o Mapa
-      </a>
+      <h1 class="font-bold text-lg">Parques Nacionais do Brasil</h1>
+      <div class="flex items-center gap-3">
+        <a href="login.html" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg text-sm font-semibold transition">
+          Entrar
+        </a>
+        <a href="index.html" class="bg-white text-green-900 px-4 py-2 rounded-lg text-sm font-semibold">
+          Voltar para o Mapa
+        </a>
+      </div>
     </div>
   </header>
 
@@ -38,110 +40,50 @@
 
       <!-- Informações do parque -->
       <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
-
         <div class="h-64 bg-green-100 flex items-center justify-center">
-          <img id="imagem"
-               src=""
-               alt="Imagem do parque"
-               class="w-full h-full object-cover hidden">
-
-          <span id="semImagem" class="text-green-800">
-            Imagem de capa do parque
-          </span>
+          <img id="imagem" src="" alt="Imagem do parque" class="w-full h-full object-cover hidden">
+          <span id="semImagem" class="text-green-800">Imagem de capa do parque</span>
         </div>
-
         <div class="p-6 md:p-8">
-          <span class="text-green-700 font-semibold text-sm">
-            PARQUE NACIONAL
-          </span>
-
+          <span class="text-green-700 font-semibold text-sm">PARQUE NACIONAL</span>
           <h2 id="nome" class="text-3xl font-bold text-green-950 mt-2"></h2>
-
           <div class="flex flex-wrap gap-4 mt-5 text-sm">
-            <p>
-              <strong>Estado:</strong>
-              <span id="uf"></span>
-            </p>
-
-            <p>
-              <strong>Área:</strong>
-              <span id="hectares"></span>
-            </p>
-
-            <p>
-              <strong>Região:</strong>
-              <span id="regiao"></span>
-            </p>
+            <p><strong>Estado:</strong> <span id="uf"></span></p>
+            <p><strong>Área:</strong> <span id="hectares"></span></p>
+            <p><strong>Região:</strong> <span id="regiao"></span></p>
           </div>
         </div>
       </div>
 
       <!-- Mural da comunidade -->
       <section class="mt-10">
-
         <div class="flex flex-wrap justify-between items-center gap-3">
           <div>
-            <h3 class="text-2xl font-bold text-green-950">
-              Mural da Comunidade
-            </h3>
-
-            <p class="pn-muted mt-1">
-              Compartilhe experiências, conhecimentos e registros deste parque.
-            </p>
+            <h3 class="text-2xl font-bold text-green-950">Mural da Comunidade</h3>
+            <p class="pn-muted mt-1">Compartilhe experiências, conhecimentos e registros deste parque.</p>
           </div>
-
-          <button id="criarPost"
-                  type="button"
-                  class="pn-primary px-5 py-3 rounded-lg font-semibold">
-            <i class="fa-solid fa-plus mr-2"></i>
-            Criar Postagem
+          <button id="criarPost" type="button" class="pn-primary px-5 py-3 rounded-lg font-semibold">
+            <i class="fa-solid fa-plus mr-2"></i> Criar Postagem
           </button>
         </div>
 
         <!-- Formulário -->
         <div id="formPost" class="hidden bg-white p-5 rounded-xl shadow-sm mt-5">
-
-          <h4 class="font-bold text-lg mb-3">
-            Nova postagem
-          </h4>
-
-          <textarea id="textoPost"
-                    class="pn-input w-full rounded-lg p-3"
-                    rows="4"
-                    maxlength="2000"
-                    placeholder="Compartilhe sua experiência..."></textarea>
-
+          <h4 class="font-bold text-lg mb-3">Nova postagem</h4>
+          <textarea id="textoPost" class="pn-input w-full rounded-lg p-3" rows="4" maxlength="2000" placeholder="Compartilhe sua experiência..."></textarea>
           <div class="flex flex-wrap gap-3 mt-3">
-            <button id="publicar"
-                    type="button"
-                    class="pn-primary px-5 py-2 rounded-lg">
-              Publicar
-            </button>
-
-            <button id="cancelar"
-                    type="button"
-                    class="bg-stone-200 hover:bg-stone-300 text-stone-800 px-5 py-2 rounded-lg">
-              Cancelar
-            </button>
+            <button id="publicar" type="button" class="pn-primary px-5 py-2 rounded-lg">Publicar</button>
+            <button id="cancelar" type="button" class="bg-stone-200 hover:bg-stone-300 text-stone-800 px-5 py-2 rounded-lg">Cancelar</button>
           </div>
         </div>
 
-        <!-- Publicações com o componente da Clara -->
+        <!-- Publicações -->
         <div id="publicacoes" class="mt-6 space-y-4">
-
-          <div id="mensagemInicial"
-               class="bg-white rounded-xl p-6 text-center shadow-sm">
-            <p class="font-semibold text-stone-700">
-              O mural está sendo preparado!
-            </p>
-
-            <p class="pn-muted text-sm mt-2">
-              Em breve, as publicações da comunidade aparecerão aqui.
-            </p>
+          <div id="mensagemInicial" class="bg-white rounded-xl p-6 text-center shadow-sm">
+            <p class="font-semibold text-stone-700">O mural está sendo preparado!</p>
+            <p class="pn-muted text-sm mt-2">Em breve, as publicações da comunidade aparecerão aqui.</p>
           </div>
-
         </div>
-
       </section>
     </section>
   </main>
@@ -153,105 +95,204 @@
   <!-- Componente visual da Clara -->
   <script src="componentes.js"></script>
 
-  <!-- Lógica da página -->
+  <!-- Lógica da página integrada ao Supabase -->
   <script type="module">
+    import { parques as parquesLocais } from './dados.js';
 
-    import { parques } from './dados.js';
+    // 1. Configuração do Supabase
+    const SUPABASE_URL = 'https://afuuxnnpggrjvjarzzlo.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_nm5kLRmGM3I5zpvGLn2b_g_2W650CvM';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // Identifica o parque pela URL
+    // 2. Identifica o parque pela URL
     const parametros = new URLSearchParams(window.location.search);
     const id = parametros.get('id');
 
-    const parque = parques.find(
-      p => String(p.id) === String(id)
-    );
-
-    // Elementos da página
     const conteudo = document.getElementById('conteudo');
     const erro = document.getElementById('erro');
 
-    // Exibe as informações do parque
-    if (!parque) {
-      erro.classList.remove('hidden');
+    let parqueAtual = null;
 
-    } else {
+    // 3. Busca o parque (Supabase primeiro, fallback local)
+    async function carregarParque() {
+      try {
+        const { data, error } = await supabase
+          .from('parques')
+          .select('*')
+          .eq('id', id)
+          .single();
+
+        if (!error && data) {
+          parqueAtual = data;
+        }
+      } catch (e) {
+        console.warn('Erro ao buscar parque no Supabase, usando dados locais.');
+      }
+
+      // Fallback local se não achou no Supabase
+      if (!parqueAtual) {
+        parqueAtual = parquesLocais.find(p => String(p.id) === String(id));
+      }
+
+      if (!parqueAtual) {
+        erro.classList.remove('hidden');
+        return;
+      }
+
       conteudo.classList.remove('hidden');
+      document.getElementById('nome').textContent = parqueAtual.nome_completo || parqueAtual.nome || 'Nome não informado';
+      document.getElementById('uf').textContent = parqueAtual.uf || 'Não informado';
+      document.getElementById('regiao').textContent = parqueAtual.regiao || 'Não informada';
+      document.getElementById('hectares').textContent = parqueAtual.hectares || 'Não informado';
 
-      document.getElementById('nome').textContent =
-        parque.nome || 'Nome não informado';
-
-      document.getElementById('uf').textContent =
-        parque.uf || 'Não informado';
-
-      document.getElementById('regiao').textContent =
-        parque.regiao || 'Não informada';
-
-      document.getElementById('hectares').textContent =
-        parque.hectares || 'Não informado';
+      await carregarPostsDoParque();
+      await atualizarBotaoLogin();
     }
 
-    // Elementos do mural
-    const criarPost = document.getElementById('criarPost');
-    const formPost = document.getElementById('formPost');
-    const textoPost = document.getElementById('textoPost');
-    const publicacoes = document.getElementById('publicacoes');
-    const mensagemInicial = document.getElementById('mensagemInicial');
+    // 4. Verifica se o usuário está logado e atualiza o botão do header
+    async function atualizarBotaoLogin() {
+      const { data: { user } } = await supabase.auth.getUser();
+      const btnLogin = document.querySelector('header a[href="login.html"]');
+      
+      if (user && btnLogin) {
+        const nome = user.user_metadata?.full_name || user.email.split('@')[0];
+        btnLogin.textContent = 'Sair (' + nome + ')';
+        btnLogin.href = '#';
+        btnLogin.onclick = async (e) => {
+          e.preventDefault();
+          await supabase.auth.signOut();
+          window.location.reload();
+        };
+      }
+    }
 
-    // Abre e fecha o formulário
-    criarPost.addEventListener('click', () => {
-      formPost.classList.toggle('hidden');
+    // 5. Busca posts reais daquele parque no Supabase
+    async function carregarPostsDoParque() {
+      const publicacoes = document.getElementById('publicacoes');
+      const mensagemInicial = document.getElementById('mensagemInicial');
+
+      const { data: posts, error } = await supabase
+        .from('posts')
+        .select('*')
+        .eq('parque_id', parqueAtual.id)
+        .order('publicado_em', { ascending: false });
+
+      if (error) {
+        console.error('Erro ao buscar posts:', error.message);
+        return;
+      }
+
+      if (!posts || posts.length === 0) {
+        // Se não há posts, mantém ou mostra a mensagem inicial
+        if (!mensagemInicial) {
+          publicacoes.innerHTML = `
+            <div class="bg-white rounded-xl p-6 text-center shadow-sm">
+              <p class="font-semibold text-stone-700">Ainda não há publicações para este parque.</p>
+              <p class="pn-muted text-sm mt-2">Seja a primeira pessoa a compartilhar uma experiência!</p>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      if (mensagemInicial) mensagemInicial.remove();
+      publicacoes.innerHTML = '';
+
+      posts.forEach(post => {
+        // Adapta o formato do banco para o formato que o PostCard da Clara espera
+        const postFormatado = {
+          id: post.id,
+          nome: post.autor_nome || 'Participante',
+          texto: post.conteudo || post.resumo || post.titulo,
+          titulo: post.titulo,
+          parque: parqueAtual.nome,
+          data: new Date(post.publicado_em).toLocaleDateString('pt-BR'),
+          curtidas: post.curtidas || 0,
+          comentarios: 0
+        };
+
+        if (window.ParquesUI && typeof window.ParquesUI.PostCard === 'function') {
+          const cartao = window.ParquesUI.PostCard(postFormatado);
+          publicacoes.appendChild(cartao);
+        } else {
+          // Fallback caso o componente da Clara não carregue
+          const card = document.createElement('div');
+          card.className = 'bg-white p-5 rounded-xl shadow-sm';
+          card.innerHTML = `<p class="font-semibold">${postFormatado.nome}</p><p class="mt-2 text-stone-700">${postFormatado.texto}</p>`;
+          publicacoes.appendChild(card);
+        }
+      });
+    }
+
+    // 6. Exigir login antes de criar post
+    document.getElementById('criarPost').addEventListener('click', async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        alert('Faça login para participar da comunidade.');
+        window.location.href = 'login.html';
+        return;
+      }
+      document.getElementById('formPost').classList.toggle('hidden');
     });
 
-    // Cancela a postagem
     document.getElementById('cancelar').addEventListener('click', () => {
-      formPost.classList.add('hidden');
-      textoPost.value = '';
+      document.getElementById('formPost').classList.add('hidden');
+      document.getElementById('textoPost').value = '';
     });
 
-    // Publica uma postagem
-    document.getElementById('publicar').addEventListener('click', () => {
-
-      const texto = textoPost.value.trim();
+    // 7. Publicar post no Supabase
+    document.getElementById('publicar').addEventListener('click', async () => {
+      const texto = document.getElementById('textoPost').value.trim();
 
       if (!texto) {
         alert('Escreva algo antes de publicar.');
         return;
       }
 
-      if (!parque) {
+      if (!parqueAtual) {
         alert('Não foi possível identificar o parque.');
         return;
       }
 
-      // Remove a mensagem inicial
-      if (mensagemInicial) {
-        mensagemInicial.remove();
+      // Checa login novamente
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        alert('Sua sessão expirou. Faça login novamente.');
+        window.location.href = 'login.html';
+        return;
       }
 
-      // Monta os dados da publicação
-      const postagem = {
-        id: Date.now(),
-        nome: 'Participante da comunidade',
-        texto: texto,
-        parque: parque.nome,
-        data: 'Agora',
-        curtidas: 0,
-        comentarios: 0
-      };
+      const nomeAutor = user.user_metadata?.full_name || user.email.split('@')[0];
+      // Como o formulário não tem campo título, usamos as primeiras palavras do texto
+      const tituloAuto = texto.slice(0, 60) + (texto.length > 60 ? '...' : '');
 
-      // Cria o cartão usando o componente da Clara
-      const cartao = window.ParquesUI.PostCard(postagem);
+      const { error } = await supabase
+        .from('posts')
+        .insert([{
+          parque_id: parqueAtual.id,
+          autor_id: user.id,
+          autor_nome: nomeAutor,
+          titulo: tituloAuto,
+          conteudo: texto,
+          tipo: 'blog',
+          origem: 'site'
+        }]);
 
-      // Coloca a publicação no início do mural
-      publicacoes.prepend(cartao);
+      if (error) {
+        console.error(error);
+        alert('Erro ao publicar: ' + error.message);
+        return;
+      }
 
-      // Limpa e fecha o formulário
-      textoPost.value = '';
-      formPost.classList.add('hidden');
-
+      // Limpa e fecha, e recarrega o mural
+      document.getElementById('textoPost').value = '';
+      document.getElementById('formPost').classList.add('hidden');
+      await carregarPostsDoParque();
     });
 
-  </script>
+    // 8. Inicia a página
+    carregarParque();
 
+  </script>
 </body>
 </html>
