@@ -20,7 +20,7 @@
     <div class="max-w-6xl mx-auto flex justify-between items-center gap-3">
       <h1 class="font-bold text-lg">Parques Nacionais do Brasil</h1>
       <div class="flex items-center gap-3">
-        <a href="login.html" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg text-sm font-semibold transition">
+        <a href="login.html" id="btnAuthHeader" class="bg-white/20 hover:bg-white/30 text-white px-3 py-2 rounded-lg text-sm font-semibold transition">
           Entrar
         </a>
         <a href="index.html" class="bg-white text-green-900 px-4 py-2 rounded-lg text-sm font-semibold">
@@ -99,10 +99,10 @@
   <script type="module">
     import { parques as parquesLocais } from './dados.js';
 
-    // 1. Configuração do Supabase
+    // 1. Configuração do Supabase (usando supabaseClient para evitar conflito com CDN global)
     const SUPABASE_URL = 'https://afuuxnnpggrjvjarzzlo.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_nm5kLRmGM3I5zpvGLn2b_g_2W650CvM';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // 2. Identifica o parque pela URL
     const parametros = new URLSearchParams(window.location.search);
@@ -112,11 +112,12 @@
     const erro = document.getElementById('erro');
 
     let parqueAtual = null;
+    let usuarioAtual = null;
 
     // 3. Busca o parque (Supabase primeiro, fallback local)
     async function carregarParque() {
       try {
-        const { data, error } = await supabase
+        const { data, error } = await supabaseClient
           .from('parques')
           .select('*')
           .eq('id', id)
@@ -129,7 +130,6 @@
         console.warn('Erro ao buscar parque no Supabase, usando dados locais.');
       }
 
-      // Fallback local se não achou no Supabase
       if (!parqueAtual) {
         parqueAtual = parquesLocais.find(p => String(p.id) === String(id));
       }
@@ -145,33 +145,40 @@
       document.getElementById('regiao').textContent = parqueAtual.regiao || 'Não informada';
       document.getElementById('hectares').textContent = parqueAtual.hectares || 'Não informado';
 
+      await atualizarUsuario();
       await carregarPostsDoParque();
-      await atualizarBotaoLogin();
     }
 
-    // 4. Verifica se o usuário está logado e atualiza o botão do header
-    async function atualizarBotaoLogin() {
-      const { data: { user } } = await supabase.auth.getUser();
-      const btnLogin = document.querySelector('header a[href="login.html"]');
-      
-      if (user && btnLogin) {
-        const nome = user.user_metadata?.full_name || user.email.split('@')[0];
-        btnLogin.textContent = 'Sair (' + nome + ')';
+    // 4. Verifica login e atualiza botão do header
+    async function atualizarUsuario() {
+      const { data: { user } } = await supabaseClient.auth.getUser();
+      usuarioAtual = user || null;
+
+      const btnLogin = document.getElementById('btnAuthHeader');
+      if (!btnLogin) return;
+
+      if (usuarioAtual) {
+        const nome = usuarioAtual.user_metadata?.full_name || usuarioAtual.email.split('@')[0];
+        btnLogin.textContent = `Sair (${nome})`;
         btnLogin.href = '#';
         btnLogin.onclick = async (e) => {
           e.preventDefault();
-          await supabase.auth.signOut();
+          await supabaseClient.auth.signOut();
           window.location.reload();
         };
+      } else {
+        btnLogin.textContent = 'Entrar';
+        btnLogin.href = 'login.html';
+        btnLogin.onclick = null;
       }
     }
 
-    // 5. Busca posts reais daquele parque no Supabase
+    // 5. Busca posts e comentários do parque
     async function carregarPostsDoParque() {
       const publicacoes = document.getElementById('publicacoes');
       const mensagemInicial = document.getElementById('mensagemInicial');
 
-      const { data: posts, error } = await supabase
+      const { data: posts, error } = await supabaseClient
         .from('posts')
         .select('*')
         .eq('parque_id', parqueAtual.id)
@@ -183,13 +190,10 @@
       }
 
       if (!posts || posts.length === 0) {
-        // Se não há posts, mantém ou mostra a mensagem inicial
-        if (!mensagemInicial) {
-          publicacoes.innerHTML = `
-            <div class="bg-white rounded-xl p-6 text-center shadow-sm">
-              <p class="font-semibold text-stone-700">Ainda não há publicações para este parque.</p>
-              <p class="pn-muted text-sm mt-2">Seja a primeira pessoa a compartilhar uma experiência!</p>
-            </div>
+        if (mensagemInicial) {
+          mensagemInicial.innerHTML = `
+            <p class="font-semibold text-stone-700">Ainda não há publicações para este parque.</p>
+            <p class="pn-muted text-sm mt-2">Seja a primeira pessoa a compartilhar uma experiência!</p>
           `;
         }
         return;
@@ -198,24 +202,113 @@
       if (mensagemInicial) mensagemInicial.remove();
       publicacoes.innerHTML = '';
 
+      // Buscar todos os comentários desses posts de uma vez
+      const postIds = posts.map(p => p.id);
+      const { data: todosComentarios } = await supabaseClient
+        .from('comentarios')
+        .select('*')
+        .in('post_id', postIds)
+        .order('criado_em', { ascending: true });
+
+      // Buscar curtidas do usuário atual (se logado)
+      let curtidasDoUsuario = [];
+      if (usuarioAtual) {
+        const { data: curtidas } = await supabaseClient
+          .from('curtidas')
+          .select('post_id')
+          .eq('usuario_id', usuarioAtual.id);
+        curtidasDoUsuario = (curtidas || []).map(c => c.post_id);
+      }
+
       posts.forEach(post => {
-        // Adapta o formato do banco para o formato que o PostCard da Clara espera
+        const comentariosPost = (todosComentarios || []).filter(c => c.post_id === post.id);
         const postFormatado = {
           id: post.id,
           nome: post.autor_nome || 'Participante',
+          foto: post.autor_avatar || '',
           texto: post.conteudo || post.resumo || post.titulo,
           titulo: post.titulo,
           parque: parqueAtual.nome,
           data: new Date(post.publicado_em).toLocaleDateString('pt-BR'),
           curtidas: post.curtidas || 0,
-          comentarios: 0
+          comentarios: comentariosPost.length,
+          curtido: curtidasDoUsuario.includes(post.id),
+          comentariosLista: comentariosPost.map(c => ({
+            id: c.id,
+            nome: c.autor_nome || 'Participante',
+            texto: c.texto,
+            autor_id: c.autor_id
+          })),
+          podeApagar: usuarioAtual && (post.autor_id === usuarioAtual.id || post.origem === 'site')
         };
 
         if (window.ParquesUI && typeof window.ParquesUI.PostCard === 'function') {
-          const cartao = window.ParquesUI.PostCard(postFormatado);
+          const cartao = window.ParquesUI.PostCard(postFormatado, {
+            // CURTIR
+            onLike: async ({ id: postId, curtido }) => {
+              if (!usuarioAtual) {
+                alert('Faça login para curtir.');
+                window.location.href = 'login.html';
+                throw new Error('Não logado');
+              }
+              if (curtido) {
+                const { error } = await supabaseClient
+                  .from('curtidas')
+                  .insert([{ post_id: postId, usuario_id: usuarioAtual.id }]);
+                if (error && error.code !== '23505') throw error;
+                await supabaseClient.rpc('incrementar_curtida', { p_post_id: postId }).catch(() => {});
+              } else {
+                const { error } = await supabaseClient
+                  .from('curtidas')
+                  .delete()
+                  .eq('post_id', postId)
+                  .eq('usuario_id', usuarioAtual.id);
+                if (error) throw error;
+                await supabaseClient.rpc('decrementar_curtida', { p_post_id: postId }).catch(() => {});
+              }
+            },
+            // COMENTAR
+            onComment: async ({ id: postId, texto }) => {
+              if (!usuarioAtual) {
+                alert('Faça login para comentar.');
+                window.location.href = 'login.html';
+                throw new Error('Não logado');
+              }
+              const nomeAutor = usuarioAtual.user_metadata?.full_name || usuarioAtual.email.split('@')[0];
+              const { error } = await supabaseClient
+                .from('comentarios')
+                .insert([{
+                  post_id: postId,
+                  autor_id: usuarioAtual.id,
+                  autor_nome: nomeAutor,
+                  texto: texto
+                }]);
+              if (error) throw error;
+            },
+            // APAGAR COMENTÁRIO
+            onDeleteComment: async ({ id: comentarioId }) => {
+              if (!usuarioAtual) return;
+              const { error } = await supabaseClient
+                .from('comentarios')
+                .delete()
+                .eq('id', comentarioId)
+                .eq('autor_id', usuarioAtual.id);
+              if (error) throw error;
+            },
+            // APAGAR POST
+            onDeletePost: async ({ id: postId }) => {
+              if (!usuarioAtual) return;
+              const { error } = await supabaseClient
+                .from('posts')
+                .delete()
+                .eq('id', postId)
+                .eq('autor_id', usuarioAtual.id);
+              if (error) throw error;
+              await carregarPostsDoParque();
+            }
+          });
           publicacoes.appendChild(cartao);
         } else {
-          // Fallback caso o componente da Clara não carregue
           const card = document.createElement('div');
           card.className = 'bg-white p-5 rounded-xl shadow-sm';
           card.innerHTML = `<p class="font-semibold">${postFormatado.nome}</p><p class="mt-2 text-stone-700">${postFormatado.texto}</p>`;
@@ -226,7 +319,7 @@
 
     // 6. Exigir login antes de criar post
     document.getElementById('criarPost').addEventListener('click', async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) {
         alert('Faça login para participar da comunidade.');
         window.location.href = 'login.html';
@@ -254,8 +347,7 @@
         return;
       }
 
-      // Checa login novamente
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await supabaseClient.auth.getUser();
       if (!user) {
         alert('Sua sessão expirou. Faça login novamente.');
         window.location.href = 'login.html';
@@ -263,10 +355,9 @@
       }
 
       const nomeAutor = user.user_metadata?.full_name || user.email.split('@')[0];
-      // Como o formulário não tem campo título, usamos as primeiras palavras do texto
       const tituloAuto = texto.slice(0, 60) + (texto.length > 60 ? '...' : '');
 
-      const { error } = await supabase
+      const { error } = await supabaseClient
         .from('posts')
         .insert([{
           parque_id: parqueAtual.id,
@@ -284,7 +375,6 @@
         return;
       }
 
-      // Limpa e fecha, e recarrega o mural
       document.getElementById('textoPost').value = '';
       document.getElementById('formPost').classList.add('hidden');
       await carregarPostsDoParque();
