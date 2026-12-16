@@ -90,11 +90,11 @@
         const SUPABASE_URL = 'https://afuuxnnpggrjvjarzzlo.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_nm5kLRmGM3I5zpvGLn2b_g_2W650CvM';
 
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         // Se o usuário já estiver logado, redireciona direto para o mapa
         (async () => {
-            const { data: { session } } = await supabase.auth.getSession();
+            const { data: { session } } = await supabaseClient.auth.getSession();
             if (session) {
                 window.location.href = 'index.html';
             }
@@ -110,7 +110,7 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Entrando...';
             btn.disabled = true;
 
-            const { error } = await supabase.auth.signInWithPassword({
+            const { error } = await supabaseClient.auth.signInWithPassword({
                 email: email,
                 password: password,
             });
@@ -119,33 +119,4 @@
                 alert('Erro ao entrar: Verifique seu e-mail e senha.\n' + error.message);
                 btn.innerHTML = '<span>Entrar</span><i class="fa-solid fa-arrow-right"></i>';
                 btn.disabled = false;
-            } else {
-                window.location.href = 'index.html';
             }
-        }
-
-        // Função de Login com Google
-        async function loginGoogle() {
-            const btn = document.getElementById('btnGoogle');
-            const text = document.getElementById('btnGoogleText');
-
-            btn.disabled = true;
-            text.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Redirecionando...';
-
-            const { error } = await supabase.auth.signInWithOAuth({
-                provider: 'google',
-                options: {
-                    scopes: 'https://www.googleapis.com/auth/userinfo.email',
-                    redirectTo: window.location.origin + '/index.html'
-                }
-            });
-
-            if (error) {
-                alert('Erro no Google: ' + error.message);
-                btn.disabled = false;
-                text.textContent = 'Entrar com Google';
-            }
-        }
-    </script>
-</body>
-</html>
