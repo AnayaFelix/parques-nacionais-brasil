@@ -119,4 +119,33 @@
                 alert('Erro ao entrar: Verifique seu e-mail e senha.\n' + error.message);
                 btn.innerHTML = '<span>Entrar</span><i class="fa-solid fa-arrow-right"></i>';
                 btn.disabled = false;
+} else {
+                window.location.href = 'index.html';
             }
+        }
+
+        // Função de Login com Google
+        async function loginGoogle() {
+            const btn = document.getElementById('btnGoogle');
+            const text = document.getElementById('btnGoogleText');
+
+            btn.disabled = true;
+            text.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Redirecionando...';
+
+            const { error } = await supabaseClient.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    scopes: 'https://www.googleapis.com/auth/userinfo.email',
+                    redirectTo: window.location.origin + '/index.html'
+                }
+            });
+
+            if (error) {
+                alert('Erro no Google: ' + error.message);
+                btn.disabled = false;
+                text.textContent = 'Entrar com Google';
+            }
+        }
+    </script>
+</body>
+</html>
