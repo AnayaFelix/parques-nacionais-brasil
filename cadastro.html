@@ -68,7 +68,7 @@
     <script>
         const SUPABASE_URL = 'https://afuuxnnpggrjvjarzzlo.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_nm5kLRmGM3I5zpvGLn2b_g_2W650CvM';
-        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         async function handleSignUp(event) {
             event.preventDefault();
@@ -86,7 +86,7 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Criando conta...';
             btn.disabled = true;
 
-            const { data, error } = await supabase.auth.signUp({
+            const { data, error } = await supabaseClient.auth.signUp({
                 email,
                 password,
                 options: {
