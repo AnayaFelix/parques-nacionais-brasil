@@ -1,0 +1,77 @@
+﻿id;quem_busca;nome_completo;uf;regiao;imagem_url;imagem_credito;imagem_licenca;imagem_fonte;status
+1;Leticia;Parque Nacional do Albardão;RS;Sul;;;;;a fazer
+2;Leticia;Parque Nacional Cavernas do Peruaçu;MG;Sudeste;;;;;a fazer
+3;Leticia;Parque Nacional da Amazônia;AM;Norte;;;;;a fazer
+4;Leticia;Parque Nacional da Chapada das Mesas;MA;Nordeste;;;;;a fazer
+5;Leticia;Parque Nacional da Chapada Diamantina;BA;Nordeste;;;;;a fazer
+6;Leticia;Parque Nacional da Chapada dos Guimarães;MT;Centro-Oeste;;;;;a fazer
+7;Leticia;Parque Nacional da Chapada dos Veadeiros;GO;Centro-Oeste;;;;;a fazer
+8;Leticia;Parque Nacional da Furna Feia;RN;Nordeste;;;;;a fazer
+9;Leticia;Parque Nacional da Lagoa do Peixe;RS;Sul;;;;;a fazer
+10;Leticia;Parque Nacional da Restinga de Jurubatiba;RJ;Sudeste;;;;;a fazer
+11;Leticia;Parque Nacional da Serra da Bocaina;SP/RJ;Sudeste;;;;;a fazer
+12;Leticia;Parque Nacional da Serra da Bodoquena;MS;Centro-Oeste;;;;;a fazer
+13;Leticia;Parque Nacional da Serra da Canastra;MG;Sudeste;;;;;a fazer
+14;Leticia;Parque Nacional da Serra da Capivara;PI;Nordeste;;;;;a fazer
+15;Leticia;Parque Nacional Serra da Cutia;RO;Norte;;;;;a fazer
+16;Leticia;Parque Nacional da Serra das Confusões;PI;Nordeste;;;;;a fazer
+17;Leticia;Parque Nacional da Serra das Lontras;BA;Nordeste;;;;;a fazer
+18;Leticia;Parque Nacional da Serra do Cipó;MG;Sudeste;;;;;a fazer
+19;Leticia;Parque Nacional da Serra do Divisor;AC;Norte;;;;;a fazer
+20;Leticia;Parque Nacional da Serra do Gandarela;MG;Sudeste;;;;;a fazer
+21;Leticia;Parque Nacional da Serra do Itajaí;SC;Sul;;;;;a fazer
+22;Leticia;Parque Nacional da Serra do Pardo;PA;Norte;;;;;a fazer
+23;Leticia;Parque Nacional da Serra do Teixeira;PB;Nordeste;;;;;a fazer
+24;Leticia;Parque Nacional da Serra dos Órgãos;RJ;Sudeste;;;;;a fazer
+25;Leticia;Parque Nacional da Serra Geral;SC/RS;Sul;;;;;a fazer
+26;Leticia;Parque Nacional da Tijuca;RJ;Sudeste;;;;;a fazer
+27;Leticia;Parque Nacional das Araucárias;SC;Sul;;;;;a fazer
+28;Leticia;Parque Nacional das Emas;GO;Centro-Oeste;;;;;a fazer
+29;Leticia;Parque Nacional das Nascentes do Rio Parnaíba;MA/PI/BA/TO;Nordeste;;;;;a fazer
+30;Leticia;Parque Nacional das Sempre-Vivas;MG;Sudeste;;;;;a fazer
+31;Leticia;Parque Nacional de Anavilhanas;AM;Norte;;;;;a fazer
+32;Leticia;Parque Nacional de Aparados da Serra;SC/RS;Sul;;;;;a fazer
+33;Leticia;Parque Nacional de Boa Nova;BA;Nordeste;;;;;a fazer
+34;Leticia;Parque Nacional de Brasília;DF;Centro-Oeste;;;;;a fazer
+35;Leticia;Parque Nacional de Ilha Grande;MS/PR;Sul;;;;;a fazer
+36;Leticia;Parque Nacional de Itatiaia;RJ/MG;Sudeste;;;;;a fazer
+37;Leticia;Parque Nacional de Jericoacoara;CE;Nordeste;;;;;a fazer
+38;Leticia;Parque Nacional de Pacaás Novos;RO;Norte;;;;;a fazer
+39;Colega;Parque Nacional de Saint-Hilaire-Lange;PR;Sul;;;;;a fazer
+40;Colega;Parque Nacional de São Joaquim;SC;Sul;;;;;a fazer
+41;Colega;Parque Nacional de Sete Cidades;PI;Nordeste;;;;;a fazer
+42;Colega;Parque Nacional de Ubajara;CE;Nordeste;;;;;a fazer
+43;Colega;Parque Nacional do Descobrimento;BA;Nordeste;;;;;a fazer
+44;Colega;Parque Nacional do Acari;AM;Norte;;;;;a fazer
+45;Colega;Parque Nacional do Alto Cariri;BA;Nordeste;;;;;a fazer
+46;Colega;Parque Nacional do Araguaia;TO;Norte;;;;;a fazer
+47;Colega;Parque Nacional do Boqueirão da Onça;BA;Nordeste;;;;;a fazer
+48;Colega;Parque Nacional do Cabo Orange;AP;Norte;;;;;a fazer
+49;Colega;Parque Nacional do Caparaó;MG/ES;Sudeste;;;;;a fazer
+50;Colega;Parque Nacional do Catimbau;PE;Nordeste;;;;;a fazer
+51;Colega;Parque Nacional do Iguaçu;PR;Sul;;;;;a fazer
+52;Colega;Parque Nacional do Jamanxim;PA;Norte;;;;;a fazer
+53;Colega;Parque Nacional do Jaú;AM;Norte;;;;;a fazer
+54;Colega;Parque Nacional do Juruena;MT/AM;Centro-Oeste;;;;;a fazer
+55;Colega;Parque Nacional e Histórico do Monte Pascoal;BA;Nordeste;;;;;a fazer
+56;Colega;Parque Nacional do Monte Roraima;RR;Norte;;;;;a fazer
+57;Colega;Parque Nacional do Pantanal Matogrossense;MT;Centro-Oeste;;;;;a fazer
+58;Colega;Parque Nacional do Pau Brasil;BA;Nordeste;;;;;a fazer
+59;Colega;Parque Nacional do Pico da Neblina;AM;Norte;;;;;a fazer
+60;Colega;Parque Nacional do Rio Novo;AM;Norte;;;;;a fazer
+61;Colega;Parque Nacional do Superagui;PR;Sul;;;;;a fazer
+62;Colega;Parque Nacional do Viruá;RR;Norte;;;;;a fazer
+63;Colega;Parque Nacional Campos Amazônicos;RO/AM/MT;Norte;;;;;a fazer
+64;Colega;Parque Nacional dos Campos Ferruginosos;PA;Norte;;;;;a fazer
+65;Colega;Parque Nacional dos Campos Gerais;PR;Sul;;;;;a fazer
+66;Colega;Parque Nacional dos Lençóis Maranhenses;MA;Nordeste;;;;;a fazer
+67;Colega;Parque Nacional Grande Sertão Veredas;MG/BA;Sudeste;;;;;a fazer
+68;Colega;Parque Nacional Guaricana;PR;Sul;;;;;a fazer
+69;Colega;Parque Nacional Mapinguari;RO/AM;Norte;;;;;a fazer
+70;Colega;Parque Nacional Marinho das Ilhas dos Currais;PR;Sul;;;;;a fazer
+71;Colega;Parque Nacional Marinho de Fernando de Noronha;PE;Nordeste;;;;;a fazer
+72;Colega;Parque Nacional Marinho dos Abrolhos;BA;Nordeste;;;;;a fazer
+73;Colega;Parque Nacional Montanhas do Tumucumaque;AP/PA;Norte;;;;;a fazer
+74;Colega;Parque Nacional Nascentes do Lago Jari;AM;Norte;;;;;a fazer
+75;Colega;Parque Nacional Serra da Mocidade;RR;Norte;;;;;a fazer
+76;Colega;Parque Nacional Serra de Itabaiana;SE;Nordeste;;;;;a fazer
