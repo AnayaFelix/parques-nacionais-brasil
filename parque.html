@@ -44,6 +44,7 @@
           <img id="imagem" src="" alt="Imagem do parque" class="w-full h-full object-cover hidden">
           <span id="semImagem" class="text-green-800">Imagem de capa do parque</span>
         </div>
+        <p id="creditoImagem" class="hidden px-6 pt-3 text-xs text-slate-500"></p>
         <div class="p-6 md:p-8">
           <span class="text-green-700 font-semibold text-sm">PARQUE NACIONAL</span>
           <h2 id="nome" class="text-3xl font-bold text-green-950 mt-2"></h2>
@@ -144,9 +145,46 @@
       document.getElementById('uf').textContent = parqueAtual.uf || 'Não informado';
       document.getElementById('regiao').textContent = parqueAtual.regiao || 'Não informada';
       document.getElementById('hectares').textContent = parqueAtual.hectares || 'Não informado';
+      mostrarImagemDoParque(parqueAtual);
 
       await atualizarUsuario();
       await carregarPostsDoParque();
+    }
+
+    // 3.1. Foto de capa do parque
+    // A foto so aparece se o parque tiver imagem_url preenchida.
+    // O credito e obrigatorio: e a condicao para usar foto de terceiros.
+    function mostrarImagemDoParque(parque) {
+      const img = document.getElementById('imagem');
+      const semImagem = document.getElementById('semImagem');
+      const credito = document.getElementById('creditoImagem');
+
+      if (!parque.imagem_url) {
+        semImagem.textContent = 'Foto ainda não cadastrada';
+        return;
+      }
+
+      img.src = parque.imagem_url;
+      img.alt = 'Foto do ' + (parque.nome_completo || parque.nome);
+      img.classList.remove('hidden');
+      semImagem.classList.add('hidden');
+
+      // Se a foto nao carregar, volta para o aviso em vez de deixar quadro quebrado
+      img.onerror = () => {
+        img.classList.add('hidden');
+        credito.classList.add('hidden');
+        semImagem.textContent = 'Não foi possível carregar a foto';
+        semImagem.classList.remove('hidden');
+      };
+
+      const partes = [];
+      if (parque.imagem_credito) partes.push('Foto: ' + parque.imagem_credito);
+      if (parque.imagem_licenca) partes.push(parque.imagem_licenca);
+
+      if (partes.length) {
+        credito.textContent = partes.join(' · ');
+        credito.classList.remove('hidden');
+      }
     }
 
     // 4. Verifica login e atualiza botão do header
